@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaxiService • Быстрые и надежные перевозки</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container nav-container">
+            <a href="{{ url_for('main.index') }}" class="logo">
+                <i class="fas fa-taxi"></i>
+                <span class="taxi-text">TaxiService</span>
+            </a>
+            <nav class="nav-links">
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('orders.list_orders') }}" class="nav-link active">
+                    <i class="fas fa-list"></i> Заказы
+                </a>
+                {% if current_user.role in ['admin', 'dispatcher'] %}
+                <a href="{{ url_for('drivers.list_drivers') }}" class="nav-link">
+                    <i class="fas fa-users"></i> Водители
+                </a>
+                {% endif %}
+                {% else %}
+                <a href="#how-it-works" class="nav-link">
+                    <i class="fas fa-question-circle"></i> Как это работает
+                </a>
+                <a href="#features" class="nav-link">
+                    <i class="fas fa-star"></i> Преимущества
+                </a>
+                {% endif %}
+            </nav>
+            <div class="nav-actions">
+                {% if current_user.is_authenticated %}
+                <div class="user-info">
+                    <div class="user-avatar">{{ current_user.name[0] }}</div>
+                    <span>{{ current_user.name }} ({{ current_user.role }})</span>
+                </div>
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-outline">
+                    <i class="fas fa-sign-out-alt"></i> Выйти
+                </a>
+                {% else %}
+                <a href="{{ url_for('auth.login') }}" class="btn btn-primary">
+                    <i class="fas fa-sign-in-alt"></i> Войти
+                </a>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-secondary">
+                    <i class="fas fa-user-plus"></i> Регистрация
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category == 'error' and 'danger' or category == 'success' and 'success' or 'info' }}">
+                    <i class="fas fa-{{ category == 'success' and 'check-circle' or category == 'error' and 'exclamation-circle' or 'info-circle' }}"></i>
+                    {{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- Герой-секция для главной страницы -->
+        <section class="hero" style="text-align: center; padding: 3rem 0; margin: 1.5rem 0;">
+            <div class="taxi-logo-big">
+                <i class="fas fa-taxi"></i>
+            </div>
+            <h1 class="page-title" style="font-size: 2.8rem; margin-bottom: 1rem; font-weight: 800;">
+                Быстрые и надежные перевозки
+            </h1>
+            <p style="font-size: 1.3rem; color: var(--text-light); margin-bottom: 2rem; max-width: 700px; margin-left: auto; margin-right: auto; line-height: 1.6;">
+                Закажите такси в несколько кликов — быстро, удобно и безопасно
+            </p>
+            <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+                {% if authenticated %}
+                <a href="{{ url_for('orders.list_orders') }}" class="btn btn-primary btn-full-width" style="max-width: 300px; padding: 1.2rem 2rem; font-size: 1.2rem;">
+                    <i class="fas fa-taxi"></i> Перейти к заказам
+                </a>
+                {% else %}
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-full-width" style="max-width: 300px; padding: 1.2rem 2rem; font-size: 1.2rem;">
+                    <i class="fas fa-user-plus"></i> Стать водителем
+                </a>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline btn-full-width" style="max-width: 300px; padding: 1.2rem 2rem; font-size: 1.2rem;">
+                    <i class="fas fa-sign-in-alt"></i> Войти в систему
+                </a>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Быстрые действия на главной странице -->
+        <section id="quick-actions" class="quick-actions">
+            <div class="quick-action-card">
+                <div class="quick-action-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <h3 class="quick-action-title">Найти заказы</h3>
+                <p class="quick-action-desc">Просмотр активных заказов рядом с вами</p>
+            </div>
+            <div class="quick-action-card">
+                <div class="quick-action-icon">
+                    <i class="fas fa-user-clock"></i>
+                </div>
+                <h3 class="quick-action-title">Статус работы</h3>
+                <p class="quick-action-desc">Установите статус "Доступен" для получения заказов</p>
+            </div>
+            <div class="quick-action-card">
+                <div class="quick-action-icon">
+                    <i class="fas fa-money-bill-wave"></i>
+                </div>
+                <h3 class="quick-action-title">Заработок</h3>
+                <p class="quick-action-desc">Отслеживайте свой доход и статистику поездок</p>
+            </div>
+            <div class="quick-action-card">
+                <div class="quick-action-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3 class="quick-action-title">Статистика</h3>
+                <p class="quick-action-desc">Анализируйте эффективность вашей работы</p>
+            </div>
+        </section>
+
+        <!-- Статистика такси -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-taxi"></i>
+                </div>
+                <div class="stat-value">100+</div>
+                <div class="stat-label">Выполненных заказов</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-value">25+</div>
+                <div class="stat-label">Активных водителей</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-value">24/7</div>
+                <div class="stat-label">Работа сервиса</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="stat-value">4.9</div>
+                <div class="stat-label">Рейтинг сервиса</div>
+            </div>
+        </div>
+
+        <!-- Брендинг такси -->
+        <section id="how-it-works" class="taxi-branding">
+            <h2>
+                <i class="fas fa-cogs"></i> Как работает наш сервис
+            </h2>
+            <p>Наша система такси создана для максимального удобства как пассажиров, так и водителей. Мы обеспечиваем быстрое распределение заказов, прозрачную систему оплаты и качественное обслуживание.</p>
+        </section>
+
+        <!-- Преимущества -->
+        <section id="features" class="taxi-grid">
+            <div class="taxi-card">
+                <div class="taxi-card-header">
+                    <div class="taxi-card-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3 class="taxi-card-title">Мгновенный отклик</h3>
+                </div>
+                <div class="taxi-card-body">
+                    <div class="taxi-card-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Получайте заказы в режиме реального времени</span>
+                    </div>
+                    <div class="taxi-card-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Автоматическое распределение по ближайшим водителям</span>
+                    </div>
+                    <div class="taxi-card-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Мгновенное оповещение о новых заказах</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="taxi-card">
+                <div class="taxi-card-header">
+                    <div class="taxi-card-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="taxi-card-title">Безопасность</h3>
+                </div>
+                <div class="taxi-card-body">
+                    <div class="taxi-card-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Проверка всех водителей перед началом работы</span>
+                    </div>
+                    <div class="taxi-card-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Система оценки и обратной связи</span>
+                    </div>
+                    <div class="taxi-card-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Отслеживание всех поездок в реальном времени</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="taxi-card">
+                <div class="taxi-card-header">
+                    <div class="taxi-card-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <h3 class="taxi-card-title">Честная оплата</h3>
+                </div>
+                <div class="taxi-card-body">
+                    <div class="taxi-card-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Прозрачная система расчета заработной платы</span>
+                    </div>
+                    <div class="taxi-card-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Ежедневные выплаты на ваш счет</span>
+                    </div>
+                    <div class="taxi-card-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Бонусы за высокий рейтинг и активность</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="taxi-card">
+                <div class="taxi-card-header">
+                    <div class="taxi-card-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h3 class="taxi-card-title">Поддержка 24/7</h3>
+                </div>
+                <div class="taxi-card-body">
+                    <div class="taxi-card-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Круглосуточная техническая поддержка</span>
+                    </div>
+                    <div class="taxi-card-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Помощь в решении любых вопросов</span>
+                    </div>
+                    <div class="taxi-card-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Оперативное решение проблем с заказами</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Карта (заглушка для будущей интеграции) -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h2 class="card-title" style="margin: 0;"><i class="fas fa-map-marked-alt"></i> Карта заказов</h2>
+            </div>
+            <div class="card-body">
+                <div class="map-container">
+                    <div style="text-align: center;">
+                        <i class="fas fa-map-marked-alt" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                        <h3>Карта такси (в разработке)</h3>
+                        <p style="margin-top: 0.5rem; opacity: 0.9;">Скоро вы сможете видеть все заказы и водителей на карте в реальном времени</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <h3><i class="fas fa-taxi"></i> TaxiService</h3>
+                    <p>Современная система для управления такси, созданная для обеспечения быстрых и комфортных перевозок.</p>
+                </div>
+                <div class="footer-links">
+                    <h4>Навигация</h4>
+                    <ul>
+                        <li><a href="#quick-actions">Быстрые действия</a></li>
+                        <li><a href="#how-it-works">Как это работает</a></li>
+                        <li><a href="#features">Преимущества</a></li>
+                        {% if current_user.is_authenticated %}
+                        <li><a href="{{ url_for('orders.list_orders') }}">Мои заказы</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+                <div class="footer-contact">
+                    <h4>Контакты</h4>
+                    <ul>
+                        <li><i class="fas fa-phone"></i> +7 (495) 123-45-67</li>
+                        <li><i class="fas fa-envelope"></i> support@taxiservice.ru</li>
+                        <li><i class="fas fa-clock"></i> Круглосуточно</li>
+                        <li><i class="fas fa-code-branch"></i> Версия 2.0</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 TaxiService. Все права защищены. Быстро. Надежно. Удобно.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Анимация появления карточек
+            const cards = document.querySelectorAll('.taxi-card, .stat-card, .quick-action-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, 300 + index * 100);
+            });
+
+            // Обработка кликов по быстрым действиям
+            document.querySelectorAll('.quick-action-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 200);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Водители • Система такси</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container nav-container">
+            <a href="{{ url_for('main.index') }}" class="logo">
+                <i class="fas fa-taxi"></i>
+                TaxiService
+            </a>
+            <nav class="nav-links">
+                <a href="{{ url_for('orders.list_orders') }}" class="nav-link">
+                    <i class="fas fa-list"></i> Заказы
+                </a>
+                <a href="{{ url_for('drivers.list_drivers') }}" class="nav-link active">
+                    <i class="fas fa-users"></i> Водители
+                </a>
+            </nav>
+            <div class="nav-actions">
+                <span class="nav-link">
+                    <i class="fas fa-user"></i> {{ current_user.name }} ({{ current_user.role }})
+                </span>
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-outline">
+                    <i class="fas fa-sign-out-alt"></i> Выйти
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">👥 Управление водителями</h1>
+            <div class="orders-actions">
+                <a href="{{ url_for('main.index') }}" class="btn btn-outline">
+                    <i class="fas fa-home"></i> На главную
+                </a>
+            </div>
+        </div>
+
+        <div class="messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category == 'error' and 'danger' or category == 'success' and 'success' or 'info' }}">
+                            <i class="fas fa-{{ category == 'success' and 'check-circle' or category == 'error' and 'exclamation-circle' or 'info-circle' }}"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- Статистика по ролям -->
+        <div class="stats-container mb-4">
+            {% for role, count in role_counts %}
+            <div class="stat-card">
+                <div class="stat-icon">
+                    {% if role == 'admin' %}
+                    <i class="fas fa-user-shield"></i>
+                    {% elif role == 'dispatcher' %}
+                    <i class="fas fa-user-tie"></i>
+                    {% else %}
+                    <i class="fas fa-user"></i>
+                    {% endif %}
+                </div>
+                <div class="stat-value">{{ count }}</div>
+                <div class="stat-label">
+                    {% if role == 'admin' %}
+                    Администраторов
+                    {% elif role == 'dispatcher' %}
+                    Диспетчеров
+                    {% else %}
+                    Водителей
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Форма добавления пользователя -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h2 class="card-title" style="margin: 0;"><i class="fas fa-user-plus"></i> Добавить нового водителя</h2>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('drivers.create_driver') }}" class="form-row">
+                    <div class="form-group">
+                        <label for="username" class="form-label">Логин</label>
+                        <input type="text" id="username" name="username" class="form-input" required placeholder="Введите логин водителя">
+                    </div>
+                    <div class="form-group">
+                        <label for="password" class="form-label">Пароль</label>
+                        <input type="password" id="password" name="password" class="form-input" required placeholder="Введите пароль">
+                    </div>
+                    <div class="form-group">
+                        <label for="name" class="form-label">Имя водителя</label>
+                        <input type="text" id="name" name="name" class="form-input" required placeholder="Введите имя водителя">
+                    </div>
+                    <div class="form-group">
+                        <label for="car_model" class="form-label">Модель автомобиля</label>
+                        <input type="text" id="car_model" name="car_model" class="form-input" placeholder="Введите модель автомобиля">
+                    </div>
+                    <div class="form-group">
+                        <label for="car_number" class="form-label">Номер автомобиля</label>
+                        <input type="text" id="car_number" name="car_number" class="form-input" placeholder="Введите номер автомобиля">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone" class="form-label">Телефон</label>
+                        <input type="tel" id="phone" name="phone" class="form-input" placeholder="Введите телефон">
+                    </div>
+                    <div class="form-group">
+                        <label for="role" class="form-label">Роль</label>
+                        <select id="role" name="role" class="form-input" required>
+                            <option value="driver">Водитель</option>
+                            <option value="dispatcher">Диспетчер</option>
+                            {% if current_user.role == 'admin' %}
+                            <option value="admin">Администратор</option>
+                            {% endif %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="status" class="form-label">Статус</label>
+                        <select id="status" name="status" class="form-input">
+                            <option value="offline">Оффлайн</option>
+                            <option value="available">Доступен</option>
+                            <option value="busy">Занят</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: end;">
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            <i class="fas fa-user-plus"></i> Добавить водителя
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Форма обновления водителя -->
+        <div class="card mb-4" style="background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%); border-color: #10b981;">
+            <div class="card-header" style="background: rgba(16, 185, 129, 0.1);">
+                <h2 class="card-title" style="margin: 0; color: #065f46;"><i class="fas fa-sync-alt"></i> Обновить водителя</h2>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('drivers.update_driver') }}" class="form-row">
+                    <div class="form-group">
+                        <label for="driver-id" class="form-label">ID водителя</label>
+                        <input type="number" id="driver-id" name="id" class="form-input" required placeholder="Введите ID водителя">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-username" class="form-label">Новый логин</label>
+                        <input type="text" id="new-username" name="new_username" class="form-input" placeholder="Введите новый логин">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-password" class="form-label">Новый пароль</label>
+                        <input type="password" id="new-password" name="new_password" class="form-input" placeholder="Введите новый пароль">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-name" class="form-label">Новое имя</label>
+                        <input type="text" id="new-name" name="new_name" class="form-input" placeholder="Введите новое имя">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-car_model" class="form-label">Новая модель авто</label>
+                        <input type="text" id="new-car_model" name="new_car_model" class="form-input" placeholder="Введите новую модель авто">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-car_number" class="form-label">Новый номер авто</label>
+                        <input type="text" id="new-car_number" name="new_car_number" class="form-input" placeholder="Введите новый номер авто">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-phone" class="form-label">Новый телефон</label>
+                        <input type="tel" id="new-phone" name="new_phone" class="form-input" placeholder="Введите новый телефон">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-role" class="form-label">Новая роль</label>
+                        <select id="new-role" name="new_role" class="form-input">
+                            <option value="driver">Водитель</option>
+                            <option value="dispatcher">Диспетчер</option>
+                            {% if current_user.role == 'admin' %}
+                            <option value="admin">Администратор</option>
+                            {% endif %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-status" class="form-label">Новый статус</label>
+                        <select id="new-status" name="new_status" class="form-input">
+                            <option value="offline">Оффлайн</option>
+                            <option value="available">Доступен</option>
+                            <option value="busy">Занят</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: end;">
+                        <button type="submit" class="btn btn-secondary" style="width: 100%;">
+                            <i class="fas fa-sync-alt"></i> Обновить водителя
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Список водителей -->
+        <h2 style="font-size: 1.5rem; margin: 2rem 0 1rem; color: var(--text-color);">📋 Список водителей</h2>
+        {% if drivers %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Имя</th>
+                            <th>Логин</th>
+                            <th>Авто</th>
+                            <th>Номер</th>
+                            <th>Телефон</th>
+                            <th>Роль</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for driver in drivers %}
+                            {% if driver.username != 'admin' %}
+                            <tr>
+                                <td>{{ driver.id }}</td>
+                                <td>{{ driver.name }}</td>
+                                <td>{{ driver.username }}</td>
+                                <td>{{ driver.car_model or 'Не указано' }}</td>
+                                <td>{{ driver.car_number or 'Не указано' }}</td>
+                                <td>{{ driver.phone or 'Не указано' }}</td>
+                                <td>
+                                    {% if driver.role == 'admin' %}
+                                        <span class="badge badge-danger">Администратор</span>
+                                    {% elif driver.role == 'dispatcher' %}
+                                        <span class="badge badge-warning">Диспетчер</span>
+                                    {% else %}
+                                        <span class="badge badge-primary">Водитель</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if driver.status == 'available' %}
+                                        <span class="badge badge-success">Доступен</span>
+                                    {% elif driver.status == 'busy' %}
+                                        <span class="badge badge-warning">Занят</span>
+                                    {% else %}
+                                        <span class="badge badge-secondary">Оффлайн</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <form method="post" action="{{ url_for('drivers.delete_driver', driver_id=driver.id) }}" style="display: inline;">
+                                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Вы уверены, что хотите удалить этого водителя?')">
+                                            <i class="fas fa-trash-alt"></i> Удалить
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3>Водители не найдены</h3>
+                <p>Список водителей пуст. Добавьте первого водителя с помощью формы выше.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2025 Система учета заказов такси. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

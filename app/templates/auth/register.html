@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация • Система такси</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h1 class="auth-title">
+                        <i class="fas fa-taxi"></i> Регистрация водителя
+                    </h1>
+                    <p class="auth-subtitle">Создайте аккаунт для работы в системе такси</p>
+                </div>
+                <div class="auth-body">
+                    <div class="messages">
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                                {% for category, message in messages %}
+                                    <div class="alert alert-{{ category == 'error' and 'danger' or category == 'success' and 'success' or 'info' or 'warning' }}">
+                                        <i class="fas fa-{{ category == 'success' and 'check-circle' or category == 'error' and 'exclamation-circle' or category == 'warning' and 'exclamation-triangle' or 'info-circle' }}"></i>
+                                        {{ message }}
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+                    <form method="POST" action="{{ url_for('auth.register') }}" class="auth-form">
+                        <div class="form-group">
+                            <label for="name" class="form-label">
+                                <i class="fas fa-user"></i> Имя
+                            </label>
+                            <input type="text" id="name" name="name" class="form-input" required placeholder="Введите ваше имя">
+                        </div>
+                        <div class="form-group">
+                            <label for="username" class="form-label">
+                                <i class="fas fa-id-card"></i> Логин
+                            </label>
+                            <input type="text" id="username" name="username" class="form-input" required placeholder="Выберите имя пользователя">
+                        </div>
+                        <div class="form-group">
+                            <label for="password" class="form-label">
+                                <i class="fas fa-lock"></i> Пароль
+                            </label>
+                            <input type="password" id="password" name="password" class="form-input" required placeholder="Создайте надежный пароль">
+                        </div>
+                        <div class="form-group">
+                            <label for="car_model" class="form-label">
+                                <i class="fas fa-car"></i> Модель автомобиля
+                            </label>
+                            <input type="text" id="car_model" name="car_model" class="form-input" placeholder="Введите модель автомобиля">
+                        </div>
+                        <div class="form-group">
+                            <label for="car_number" class="form-label">
+                                <i class="fas fa-hashtag"></i> Номер автомобиля
+                            </label>
+                            <input type="text" id="car_number" name="car_number" class="form-input" placeholder="Введите номер автомобиля">
+                        </div>
+                        <div class="form-group">
+                            <label for="phone" class="form-label">
+                                <i class="fas fa-phone"></i> Телефон
+                            </label>
+                            <input type="tel" id="phone" name="phone" class="form-input" placeholder="Введите ваш телефон">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            <i class="fas fa-user-plus"></i> Зарегистрироваться
+                        </button>
+                    </form>
+                    <div class="auth-links">
+                        <a href="{{ url_for('auth.login') }}" class="auth-link">
+                            <i class="fas fa-sign-in-alt"></i> Уже есть аккаунт
+                        </a>
+                        <a href="{{ url_for('main.index') }}" class="auth-link">
+                            <i class="fas fa-home"></i> На главную
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
